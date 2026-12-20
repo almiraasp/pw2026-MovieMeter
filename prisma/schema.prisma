@@ -73,56 +73,69 @@ model Verification {
 }
 
 // ==========================================
-// MOVIEMETER Domain Models
+// MOVIEMETER Domain Models (V2)
 // ==========================================
 
-model Film {
-  id           String      @id @default(cuid())
-  tmdbId       Int         @unique
-  title        String
-  overview     String?
-  posterPath   String?
-  backdropPath String?
-  releaseDate  DateTime?
-  runtime      Int?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  genres       FilmGenre[]
-  reviews      Review[]
+model Director {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  movies Movie[]
 
-  @@map("film")
+  @@map("director")
+}
+
+model Movie {
+  id          Int          @id @default(autoincrement())
+  tmdbId      Int?         @unique
+  title       String
+  synopsis    String       @db.Text
+  releaseYear Int
+  duration    Int?
+  posterUrl   String?
+  backdropUrl String?
+  directorId  Int?
+  director    Director?    @relation(fields: [directorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  genres      MovieGenre[]
+  reviews     Review[]
+
+  @@map("movie")
 }
 
 model Genre {
-  id     String      @id @default(cuid())
-  tmdbId Int?        @unique
-  name   String      @unique
-  films  FilmGenre[]
+  id        Int          @id @default(autoincrement())
+  tmdbId    Int?         @unique
+  name      String       @unique
+  slug      String       @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  movies    MovieGenre[]
 
   @@map("genre")
 }
 
-model FilmGenre {
-  filmId  String
-  genreId String
-  film    Film   @relation(fields: [filmId], references: [id], onDelete: Cascade)
-  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+model MovieGenre {
+  movieId Int
+  genreId Int
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
 
-  @@id([filmId, genreId])
-  @@map("film_genre")
+  @@id([movieId, genreId])
+  @@map("movie_genre")
 }
 
 model Review {
-  id        String   @id @default(cuid())
-  rating    Int
-  comment   String?
+  id        Int      @id @default(autoincrement())
   userId    String
-  filmId    String
+  movieId   Int
+  rating    Int
+  comment   String?  @db.Text
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  film      Film     @relation(fields: [filmId], references: [id], onDelete: Cascade)
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([userId, filmId])
+  @@unique([userId, movieId])
   @@map("review")
 }
