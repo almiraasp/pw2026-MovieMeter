@@ -33,6 +33,9 @@ export default function RetroFrameShell({ children }) {
   }, [menuOpen]);
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
+  if (pathname.startsWith("/admin")) {
+    return children;
+  }
   const firstName = session?.user?.name
     ? session.user.name.trim().split(/\s+/)[0]
     : null;
