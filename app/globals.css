@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --mm-cream: #ebd5bd;
+  --mm-dark: #1d1b1a;
+  --mm-surface: #252221;
+  --mm-coral: #d65a3f;
+  --mm-coral-hover: #c24b31;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--mm-cream);
+  color: var(--mm-cream);
+  font-family: var(--font-sans);
+}
+
+/* Gradien metalik terakota untuk panel split Login & Register */
+.mm-coral-panel {
+  background: linear-gradient(
+    180deg,
+    #a8422d 0%,
+    #d65a3f 35%,
+    #e06e54 52%,
+    #cb4f36 72%,
+    #963724 100%
+  );
+}
+
+/* Latar gelap lembut untuk area konten utama */
+.mm-dark-canvas {
+  background: radial-gradient(
+    circle at 50% 40%,
+    #252322 0%,
+    #1b1918 55%,
+    #121110 100%
+  );
+}
+
+/* Input pill retro */
+.mm-pill-input {
+  width: 100%;
+  border-radius: 9999px;
+  border: 1px solid rgba(235, 213, 189, 0.45);
+  background-color: rgba(29, 27, 26, 0.75);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--mm-cream);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mm-pill-input::placeholder {
+  color: rgba(235, 213, 189, 0.5);
+}
+
+.mm-pill-input:focus {
+  border-color: var(--mm-coral);
+  box-shadow: 0 0 0 3px rgba(214, 90, 63, 0.25);
 }
