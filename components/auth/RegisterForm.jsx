@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
+import MovieMeterLogo from "@/components/ui/MovieMeterLogo";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -24,6 +25,11 @@ export default function RegisterForm() {
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
 
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Masukkan alamat email yang valid.");
+      return;
+    }
+
     if (!trimmedName) {
       setError("Nama lengkap wajib diisi.");
       return;
@@ -34,18 +40,13 @@ export default function RegisterForm() {
       return;
     }
 
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError("Masukkan alamat email yang valid.");
-      return;
-    }
-
     if (password.length < 8) {
-      setError("Password minimal 8 karakter.");
+      setError("Kata sandi minimal 8 karakter.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Konfirmasi password tidak cocok.");
+      setError("Konfirmasi kata sandi tidak cocok.");
       return;
     }
 
@@ -76,169 +77,154 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mb-6 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Daftar Akun
-        </h1>
-        <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-          Buat akun MOVIEMETER untuk mulai memberi rating dan ulasan film.
-        </p>
+    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 min-h-full">
+      {/* Kiri: Panel Terakota Metalik + Logo M */}
+      <div className="hidden md:flex mm-coral-panel items-center justify-center p-12">
+        <MovieMeterLogo className="h-24 w-auto drop-shadow-sm" variant="dark" />
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-          >
-            Nama Lengkap
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            disabled={isLoading}
-            placeholder="Contoh: Budi Santoso"
-            className="block w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300/15"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-          >
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={isLoading}
-            placeholder="nama@email.com"
-            className="block w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300/15"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-          >
-            Password
-          </label>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              placeholder="Minimal 8 karakter"
-              className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300/15"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
-            >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </button>
+      {/* Kanan: Form Daftar */}
+      <div className="flex items-center justify-center px-6 py-20 sm:px-12">
+        <div className="w-full max-w-sm">
+          {/* Judul Daftar + Aksen Kotak Terakota */}
+          <div className="mb-7 flex items-center gap-4">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#EBD5BD]">
+              Daftar
+            </h1>
+            <div className="h-6 flex-1 rounded-sm bg-[#D65A3F]" />
           </div>
-        </div>
 
-        <div>
-          <label
-            htmlFor="confirmPassword"
-            className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-          >
-            Konfirmasi Password
-          </label>
-          <div className="relative">
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type={showConfirmPassword ? "text" : "password"}
-              autoComplete="new-password"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={isLoading}
-              placeholder="Ulangi password"
-              className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300/15"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword((prev) => !prev)}
-              aria-label={
-                showConfirmPassword
-                  ? "Sembunyikan konfirmasi password"
-                  : "Lihat konfirmasi password"
-              }
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#D65A3F]/60 bg-[#D65A3F]/15 px-4 py-2.5 text-xs sm:text-sm text-[#FFD2C7]"
             >
-              {showConfirmPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Mendaftar...</span>
-            </>
-          ) : (
-            <span>Daftar</span>
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D65A3F]" />
+              <span>{error}</span>
+            </div>
           )}
-        </button>
-      </form>
 
-      <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Sudah punya akun?{" "}
-        <Link
-          href="/login"
-          className="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-        >
-          Masuk
-        </Link>
-      </p>
+          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+            <div>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                placeholder="Email"
+                aria-label="Email"
+                className="mm-pill-input disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+
+            <div>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={isLoading}
+                placeholder="Nama lengkap"
+                aria-label="Nama lengkap"
+                className="mm-pill-input disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                placeholder="Kata Sandi"
+                aria-label="Kata Sandi"
+                className="mm-pill-input pr-11 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                className="absolute inset-y-0 right-1 flex items-center px-3 text-[#EBD5BD]/60 hover:text-[#EBD5BD]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="relative">
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={isLoading}
+                placeholder="Konfirmasi Kata Sandi"
+                aria-label="Konfirmasi Kata Sandi"
+                className="mm-pill-input pr-11 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Sembunyikan konfirmasi kata sandi"
+                    : "Lihat konfirmasi kata sandi"
+                }
+                className="absolute inset-y-0 right-1 flex items-center px-3 text-[#EBD5BD]/60 hover:text-[#EBD5BD]"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D65A3F] px-6 py-3 text-base font-black text-[#181615] transition-all hover:bg-[#E06B50] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Mendaftar...</span>
+                </>
+              ) : (
+                <span>Konfirmasi</span>
+              )}
+            </button>
+          </form>
+
+          <p className="mt-5 text-center text-xs sm:text-sm text-[#EBD5BD]/80">
+            Sudah punya akun?{" "}
+            <Link
+              href="/login"
+              className="font-bold text-[#D65A3F] hover:underline"
+            >
+              Masuk
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

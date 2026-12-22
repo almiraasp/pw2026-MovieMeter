@@ -1,11 +1,11 @@
 import "./globals.css";
-import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
-import UserNav from "@/components/auth/UserNav";
+import { Outfit, Geist_Mono } from "next/font/google";
+import RetroFrameShell from "@/components/layout/RetroFrameShell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 const geistMono = Geist_Mono({
@@ -22,21 +22,10 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${outfit.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link
-              href="/"
-              className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-            >
-              MOVIEMETER
-            </Link>
-            <UserNav />
-          </div>
-        </header>
-        {children}
+        <RetroFrameShell>{children}</RetroFrameShell>
       </body>
     </html>
   );
