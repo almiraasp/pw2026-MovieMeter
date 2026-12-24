@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth-helper";
+import { requireAuth } from "@/lib/auth-helper";
 import prisma from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Daftar Tonton | MOVIEMETER",
@@ -8,7 +10,7 @@ export const metadata = {
 };
 
 export default async function WatchlistPage() {
-  const user = await getCurrentUser().catch(() => null);
+  const user = await requireAuth();
 
   let reviews = [];
   if (user) {
