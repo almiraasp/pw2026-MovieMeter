@@ -25,13 +25,35 @@ export async function PATCH(request, { params }) {
 
     const body = await request.json();
     const name = body.name?.trim();
-    if (!name) {
-      return NextResponse.json({ pesan: "Nama genre wajib diisi." }, { status: 400 });
+    if (!name || name.length < 2) {
+      return NextResponse.json(
+        { pesan: "Nama genre wajib diisi minimal 2 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const slug = toSlug(name);
+    if (!slug) {
+      return NextResponse.json(
+        { pesan: "Nama genre harus mengandung huruf atau angka." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.genre.findFirst({
+      where: {
+        OR: [{ name }, { slug }],
+        NOT: { id: genreId },
+      },
+    });
+
+    if (existing) {
+      return NextResponse.json({ pesan: "Genre sudah ada." }, { status: 409 });
     }
 
     const genre = await prisma.genre.update({
       where: { id: genreId },
-      data: { name, slug: toSlug(name) },
+      data: { name, slug },
       include: { _count: { select: { movies: true } } },
     });
 

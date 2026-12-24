@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, Search, X } from "lucide-react";
+import ConfirmDeleteModal from "@/components/admin/ConfirmDeleteModal";
+
+const ITEMS_PER_PAGE = 5;
 
 const EMPTY_FORM = {
   title: "",
@@ -18,14 +21,23 @@ export default function FilmManager({ initialMovies, genres }) {
   const router = useRouter();
   const [movies, setMovies] = useState(initialMovies);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filteredMovies = movies.filter((movie) =>
     movie.title.toLowerCase().includes(search.toLowerCase())
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredMovies.length / ITEMS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedMovies = filteredMovies.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
   );
 
   function openAddModal() {
@@ -62,8 +74,48 @@ export default function FilmManager({ initialMovies, genres }) {
     });
   }
 
+  function validateForm() {
+    if (!form.title.trim()) return "Judul film wajib diisi.";
+
+    const year = Number(form.releaseYear);
+    const maxYear = new Date().getFullYear() + 5;
+    if (!Number.isInteger(year) || year < 1888 || year > maxYear) {
+      return `Tahun rilis harus antara 1888 sampai ${maxYear}.`;
+    }
+
+    if (form.duration) {
+      const duration = Number(form.duration);
+      if (!Number.isInteger(duration) || duration <= 0) {
+        return "Durasi harus berupa angka lebih dari 0 menit.";
+      }
+    }
+
+    if (form.posterUrl.trim()) {
+      try {
+        const parsed = new URL(form.posterUrl.trim());
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          return "URL poster harus diawali http:// atau https://.";
+        }
+      } catch {
+        return "Format URL poster tidak valid.";
+      }
+    }
+
+    if (form.synopsis.trim().length < 10) {
+      return "Sinopsis wajib diisi minimal 10 karakter.";
+    }
+
+    return "";
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -89,6 +141,7 @@ export default function FilmManager({ initialMovies, genres }) {
         setMovies((prev) => prev.map((m) => (m.id === editingId ? data : m)));
       } else {
         setMovies((prev) => [data, ...prev]);
+        setPage(1);
       }
 
       setModalOpen(false);
@@ -100,13 +153,21 @@ export default function FilmManager({ initialMovies, genres }) {
     }
   }
 
-  async function handleDelete(id, title) {
-    if (!confirm(`Yakin ingin menghapus film "${title}"?`)) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
 
-    const res = await fetch(`/api/admin/movies/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setMovies((prev) => prev.filter((m) => m.id !== id));
-      router.refresh();
+    try {
+      const res = await fetch(`/api/admin/movies/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setMovies((prev) => prev.filter((m) => m.id !== deleteTarget.id));
+        setDeleteTarget(null);
+        router.refresh();
+      }
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -118,7 +179,10 @@ export default function FilmManager({ initialMovies, genres }) {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari judul film..."
             className="mm-pill-input !pl-11"
           />
@@ -135,7 +199,7 @@ export default function FilmManager({ initialMovies, genres }) {
       </div>
 
       <div className="rounded-2xl bg-[#252221] border border-[#EBD5BD]/15 overflow-hidden">
-        {filteredMovies.length === 0 ? (
+        {paginatedMovies.length === 0 ? (
           <p className="p-8 text-center text-sm text-[#EBD5BD]/60">
             Tidak ada data film.
           </p>
@@ -152,7 +216,7 @@ export default function FilmManager({ initialMovies, genres }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EBD5BD]/10">
-                {filteredMovies.map((movie) => (
+                {paginatedMovies.map((movie) => (
                   <tr key={movie.id} className="hover:bg-[#1D1B1A]/40">
                     <td className="px-5 py-3.5 font-bold text-[#EBD5BD]">
                       {movie.title}
@@ -191,7 +255,7 @@ export default function FilmManager({ initialMovies, genres }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(movie.id, movie.title)}
+                          onClick={() => setDeleteTarget(movie)}
                           aria-label={`Hapus ${movie.title}`}
                           className="cursor-pointer rounded-lg p-2 text-[#D65A3F] hover:bg-[#D65A3F]/15"
                         >
@@ -206,6 +270,41 @@ export default function FilmManager({ initialMovies, genres }) {
           </div>
         )}
       </div>
+
+      {filteredMovies.length > ITEMS_PER_PAGE && (
+        <div className="flex items-center justify-between text-xs text-[#EBD5BD]/75">
+          <span>
+            Halaman {currentPage} dari {totalPages}
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="cursor-pointer rounded-full bg-[#252221] border border-[#EBD5BD]/15 px-4 py-1.5 font-bold hover:border-[#D65A3F] disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="cursor-pointer rounded-full bg-[#252221] border border-[#EBD5BD]/15 px-4 py-1.5 font-bold hover:border-[#D65A3F] disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Film"
+        message={`Yakin ingin menghapus film "${deleteTarget?.title}"? Tindakan ini tidak bisa dibatalkan.`}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
 
       {modalOpen && (
         <div
@@ -235,14 +334,13 @@ export default function FilmManager({ initialMovies, genres }) {
               </p>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-bold mb-1.5 text-[#EBD5BD]/80">
                   Judul Film
                 </label>
                 <input
                   type="text"
-                  required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   className="mm-pill-input"
@@ -257,7 +355,6 @@ export default function FilmManager({ initialMovies, genres }) {
                   </label>
                   <input
                     type="number"
-                    required
                     value={form.releaseYear}
                     onChange={(e) =>
                       setForm({ ...form, releaseYear: e.target.value })
@@ -317,14 +414,13 @@ export default function FilmManager({ initialMovies, genres }) {
                   Sinopsis
                 </label>
                 <textarea
-                  required
                   rows={3}
                   value={form.synopsis}
                   onChange={(e) =>
                     setForm({ ...form, synopsis: e.target.value })
                   }
                   className="w-full rounded-2xl border border-[#EBD5BD]/45 bg-[#1D1B1A]/75 px-4 py-3 text-sm text-[#EBD5BD] outline-none focus:border-[#D65A3F]"
-                  placeholder="Tulis ringkasan cerita film..."
+                  placeholder="Tulis ringkasan cerita film (minimal 10 karakter)..."
                 />
               </div>
 

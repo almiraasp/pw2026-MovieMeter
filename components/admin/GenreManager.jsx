@@ -2,20 +2,41 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, Search } from "lucide-react";
+import ConfirmDeleteModal from "@/components/admin/ConfirmDeleteModal";
+
+const ITEMS_PER_PAGE = 5;
 
 export default function GenreManager({ initialGenres }) {
   const router = useRouter();
   const [genres, setGenres] = useState(initialGenres);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const filteredGenres = genres.filter((genre) =>
+    genre.name.toLowerCase().includes(search.toLowerCase())
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredGenres.length / ITEMS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedGenres = filteredGenres.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   async function handleCreate(e) {
     e.preventDefault();
-    if (!newName.trim()) return;
+    const trimmed = newName.trim();
+    if (trimmed.length < 2) {
+      setError("Nama genre wajib diisi minimal 2 karakter.");
+      return;
+    }
 
     setLoading(true);
     setError("");
@@ -24,7 +45,7 @@ export default function GenreManager({ initialGenres }) {
       const res = await fetch("/api/admin/genres", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newName }),
+        body: JSON.stringify({ name: trimmed }),
       });
 
       const data = await res.json();
@@ -37,6 +58,7 @@ export default function GenreManager({ initialGenres }) {
         [...prev, data].sort((a, b) => a.name.localeCompare(b.name))
       );
       setNewName("");
+      setPage(1);
       router.refresh();
     } catch {
       setError("Gagal menghubungi server.");
@@ -46,13 +68,17 @@ export default function GenreManager({ initialGenres }) {
   }
 
   async function handleUpdate(id) {
-    if (!editingName.trim()) return;
-    setError("");
+    const trimmed = editingName.trim();
+    if (trimmed.length < 2) {
+      setError("Nama genre wajib diisi minimal 2 karakter.");
+      return;
+    }
 
+    setError("");
     const res = await fetch(`/api/admin/genres/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: editingName }),
+      body: JSON.stringify({ name: trimmed }),
     });
 
     const data = await res.json();
@@ -66,39 +92,63 @@ export default function GenreManager({ initialGenres }) {
     router.refresh();
   }
 
-  async function handleDelete(id, name) {
-    if (!confirm(`Yakin ingin menghapus genre "${name}"?`)) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
 
-    const res = await fetch(`/api/admin/genres/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setGenres((prev) => prev.filter((g) => g.id !== id));
-      router.refresh();
+    try {
+      const res = await fetch(`/api/admin/genres/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setGenres((prev) => prev.filter((g) => g.id !== deleteTarget.id));
+        setDeleteTarget(null);
+        router.refresh();
+      }
+    } finally {
+      setDeleting(false);
     }
   }
 
   return (
     <div className="space-y-6">
-      <form
-        onSubmit={handleCreate}
-        className="flex flex-col sm:flex-row gap-3 max-w-lg"
-      >
-        <input
-          type="text"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder="Nama genre baru (contoh: Sci-Fi)"
-          className="mm-pill-input flex-1"
-          required
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-full bg-[#D65A3F] px-6 py-2.5 text-sm font-extrabold text-[#181615] transition-colors hover:bg-[#E06B50] disabled:opacity-50"
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <form
+          onSubmit={handleCreate}
+          noValidate
+          className="flex flex-col sm:flex-row gap-3 flex-1 max-w-lg"
         >
-          <Plus className="h-4 w-4" />
-          Tambah
-        </button>
-      </form>
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Nama genre baru (contoh: Sci-Fi)"
+            className="mm-pill-input flex-1"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-full bg-[#D65A3F] px-6 py-2.5 text-sm font-extrabold text-[#181615] transition-colors hover:bg-[#E06B50] disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah
+          </button>
+        </form>
+
+        <div className="relative w-full lg:max-w-xs">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#EBD5BD]/50" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari genre..."
+            className="mm-pill-input !pl-11"
+          />
+        </div>
+      </div>
 
       {error && (
         <p className="rounded-xl bg-[#D65A3F]/20 px-4 py-2.5 text-xs font-semibold text-[#EBD5BD] max-w-lg">
@@ -107,7 +157,7 @@ export default function GenreManager({ initialGenres }) {
       )}
 
       <div className="rounded-2xl bg-[#252221] border border-[#EBD5BD]/15 overflow-hidden">
-        {genres.length === 0 ? (
+        {paginatedGenres.length === 0 ? (
           <p className="p-8 text-center text-sm text-[#EBD5BD]/60">
             Belum ada genre.
           </p>
@@ -123,7 +173,7 @@ export default function GenreManager({ initialGenres }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EBD5BD]/10">
-                {genres.map((genre) => {
+                {paginatedGenres.map((genre) => {
                   const isEditing = editingId === genre.id;
 
                   return (
@@ -175,6 +225,7 @@ export default function GenreManager({ initialGenres }) {
                                 onClick={() => {
                                   setEditingId(genre.id);
                                   setEditingName(genre.name);
+                                  setError("");
                                 }}
                                 aria-label={`Edit ${genre.name}`}
                                 className="cursor-pointer rounded-lg p-2 text-[#EBD5BD]/75 hover:bg-[#1D1B1A] hover:text-[#EBD5BD]"
@@ -183,9 +234,7 @@ export default function GenreManager({ initialGenres }) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  handleDelete(genre.id, genre.name)
-                                }
+                                onClick={() => setDeleteTarget(genre)}
                                 aria-label={`Hapus ${genre.name}`}
                                 className="cursor-pointer rounded-lg p-2 text-[#D65A3F] hover:bg-[#D65A3F]/15"
                               >
@@ -203,6 +252,41 @@ export default function GenreManager({ initialGenres }) {
           </div>
         )}
       </div>
+
+      {filteredGenres.length > ITEMS_PER_PAGE && (
+        <div className="flex items-center justify-between text-xs text-[#EBD5BD]/75">
+          <span>
+            Halaman {currentPage} dari {totalPages}
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="cursor-pointer rounded-full bg-[#252221] border border-[#EBD5BD]/15 px-4 py-1.5 font-bold hover:border-[#D65A3F] disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="cursor-pointer rounded-full bg-[#252221] border border-[#EBD5BD]/15 px-4 py-1.5 font-bold hover:border-[#D65A3F] disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Genre"
+        message={`Yakin ingin menghapus genre "${deleteTarget?.name}"? Tindakan ini tidak bisa dibatalkan.`}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
