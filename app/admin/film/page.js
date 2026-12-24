@@ -1,7 +1,10 @@
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-helper";
 import FilmManager from "@/components/admin/FilmManager";
 
 export default async function AdminFilmPage() {
+  await requireAdmin();
+
   const [movies, genres] = await Promise.all([
     prisma.movie.findMany({
       orderBy: { createdAt: "desc" },

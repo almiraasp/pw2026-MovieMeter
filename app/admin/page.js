@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Film, Tags, Users, MessageSquare, ArrowRight } from "lucide-react";
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-helper";
 
 export default async function AdminDashboardPage() {
+  await requireAdmin();
+
   const [totalFilm, totalGenre, totalUser, totalReview, latestMovies] =
     await Promise.all([
       prisma.movie.count(),

@@ -1,7 +1,10 @@
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-helper";
 import GenreManager from "@/components/admin/GenreManager";
 
 export default async function AdminGenrePage() {
+  await requireAdmin();
+
   const genres = await prisma.genre.findMany({
     orderBy: { name: "asc" },
     include: {
