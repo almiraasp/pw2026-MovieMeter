@@ -72,7 +72,7 @@ export default function UserNav() {
 
       {isAdmin && (
         <Link
-          href="/dashboard"
+          href="/admin"
           className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <LayoutDashboard className="h-4 w-4" />

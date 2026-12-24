@@ -1,5 +1,7 @@
-import { getCurrentUser } from "@/lib/auth-helper";
+import { requireAuth } from "@/lib/auth-helper";
 import AccountPanel from "@/components/auth/AccountPanel";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Akun | MOVIEMETER",
@@ -7,7 +9,7 @@ export const metadata = {
 };
 
 export default async function AkunPage() {
-  const user = await getCurrentUser().catch(() => null);
+  const user = await requireAuth();
 
   return (
     <main className="flex-1 flex flex-col justify-center px-6 py-20 sm:px-12">
