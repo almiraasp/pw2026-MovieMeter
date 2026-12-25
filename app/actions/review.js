@@ -96,3 +96,75 @@ export async function saveReview(payload) {
     };
   }
 }
+
+/**
+ * Menghapus review milik user yang sedang login dengan pengecekan kepemilikan.
+ *
+ * @param {string | number} reviewId
+ */
+export async function deleteReview(reviewId) {
+  try {
+    // 1. Cek session Better Auth
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user?.id) {
+      return {
+        success: false,
+        error: "Anda harus login terlebih dahulu untuk menghapus ulasan.",
+      };
+    }
+
+    // 2. Validasi ID review
+    if (!reviewId) {
+      return {
+        success: false,
+        error: "ID ulasan tidak valid.",
+      };
+    }
+
+    // 3. Cek apakah review ada & milik user yang sedang login
+    const existing = await prisma.review.findUnique({
+      where: { id: reviewId },
+      select: {
+        id: true,
+        userId: true,
+        movieId: true,
+      },
+    });
+
+    if (!existing) {
+      return {
+        success: false,
+        error: "Ulasan tidak ditemukan.",
+      };
+    }
+
+    if (existing.userId !== session.user.id) {
+      return {
+        success: false,
+        error: "Anda tidak memiliki izin untuk menghapus ulasan ini.",
+      };
+    }
+
+    // 4. Hapus review dari database
+    await prisma.review.delete({
+      where: { id: existing.id },
+    });
+
+    // 5. Revalidasi cache halaman detail film & beranda
+    revalidatePath(`/movies/${existing.movieId}`);
+    revalidatePath("/");
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error("[deleteReview] Gagal menghapus review:", error);
+    return {
+      success: false,
+      error: "Terjadi kesalahan pada server saat menghapus ulasan. Silakan coba lagi.",
+    };
+  }
+}
