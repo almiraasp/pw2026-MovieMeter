@@ -19,9 +19,9 @@ export default function StarRating({ value, onChange, disabled = false, size = 2
           disabled={disabled}
           onMouseEnter={() => !disabled && setHover(n)}
           onClick={() => onChange(n)}
-          className="rounded p-0.5 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded p-0.5 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D65A3F] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Star width={size} height={size} className={`transition-colors ${n <= active ? "fill-yellow-400 text-yellow-400" : "text-zinc-300"}`} />
+          <Star width={size} height={size} className={`transition-colors ${n <= active ? "fill-[#D65A3F] text-[#D65A3F]" : "text-[#EBD5BD]/35"}`} />
         </button>
       ))}
     </div>

@@ -5,9 +5,9 @@ import StarRating from "@/components/rating/StarRating";
 import { COMMENT_MAX_LENGTH, validateReviewInput } from "@/lib/validations/review";
 
 export default function ReviewForm({
-  movieId,
+  movieRef, // movie.id dari halaman detail ("12", "tmdb-27205", "fb-1")
   initialReview = null, // { rating, comment } -> mode edit
-  onSubmit, // async (movieId, { rating, comment }) => { success, errors?, error? }
+  onSubmit, // async ({ movieRef, rating, comment }) => { success, errors?, error? }
   onSuccess,
   onCancel,
 }) {
@@ -48,7 +48,7 @@ export default function ReviewForm({
 
     startTransition(async () => {
       try {
-        const response = await onSubmit(movieId, result.data);
+        const response = await onSubmit({ movieRef, ...result.data });
 
         if (!response?.success) {
           setErrors(response?.errors ?? {});
@@ -71,18 +71,18 @@ export default function ReviewForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="space-y-1">
-        <p className="text-sm font-medium">Rating kamu</p>
+        <p className="text-sm font-bold text-[#EBD5BD]">Rating kamu</p>
         <StarRating value={rating} onChange={handleRatingChange} disabled={isPending} />
         {errors.rating && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-400">
             {errors.rating}
           </p>
         )}
       </div>
 
       <div className="space-y-1">
-        <label htmlFor={commentId} className="text-sm font-medium">
-          Ulasan <span className="font-normal text-zinc-500">(opsional)</span>
+        <label htmlFor={commentId} className="text-sm font-bold text-[#EBD5BD]">
+          Ulasan <span className="font-normal text-[#EBD5BD]/60">(opsional)</span>
         </label>
         <textarea
           id={commentId}
@@ -92,35 +92,40 @@ export default function ReviewForm({
           onChange={handleCommentChange}
           disabled={isPending}
           placeholder="Ceritakan pendapatmu tentang film ini..."
-          className="w-full resize-y rounded-md border border-zinc-300 p-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500 disabled:opacity-50"
+          className="w-full resize-y rounded-xl border border-[#EBD5BD]/35 bg-[#1D1B1A] p-3 text-sm text-[#EBD5BD] placeholder:text-[#EBD5BD]/45 focus-visible:border-[#D65A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D65A3F]/30 disabled:opacity-50"
         />
         <div className="flex justify-between gap-2 text-sm">
-          <span role="alert" className="text-red-600">
+          <span role="alert" className="text-red-400">
             {errors.comment}
           </span>
-          <span className="text-zinc-500">
+          <span className="text-[#EBD5BD]/60">
             {comment.length}/{COMMENT_MAX_LENGTH}
           </span>
         </div>
       </div>
 
       {formError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-400">
           {formError}
         </p>
       )}
       {message && (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="text-sm text-[#B8F227]">
           {message}
         </p>
       )}
 
       <div className="flex gap-2">
-        <button type="submit" disabled={isPending} className="rounded-md bg-yellow-400 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="submit" disabled={isPending} className="cursor-pointer rounded-full bg-[#D65A3F] px-5 py-2.5 text-sm font-black text-[#181615] transition-colors hover:bg-[#E06B50] disabled:cursor-not-allowed disabled:opacity-50">
           {isPending ? "Menyimpan..." : isEditing ? "Perbarui review" : "Kirim review"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} disabled={isPending} className="rounded-md border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-100 disabled:opacity-50">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isPending}
+            className="cursor-pointer rounded-full border border-[#EBD5BD]/35 px-5 py-2.5 text-sm font-bold text-[#EBD5BD] transition-colors hover:border-[#D65A3F] hover:text-[#D65A3F] disabled:opacity-50"
+          >
             Batal
           </button>
         )}
