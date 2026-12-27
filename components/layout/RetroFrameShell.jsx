@@ -5,11 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import MovieMeterLogo from "@/components/ui/MovieMeterLogo";
+import RetroFooter from "@/components/layout/RetroFooter";
 
 const MENU_ITEMS = [
   { href: "/", label: "Dasbor" },
   { href: "/cari-film", label: "Cari Film" },
   { href: "/watchlist", label: "Daftar Tonton" },
+  { href: "/tentang", label: "Tentang" },
   { href: "/akun", label: "Akun" },
 ];
 
@@ -147,9 +149,10 @@ export default function RetroFrameShell({ children }) {
           </div>
         )}
 
-        {/* AREA KONTEN HALAMAN (SCROLLABLE DI DALAM FRAME) */}
-        <div className="flex-1 overflow-y-auto flex flex-col relative z-10">
-          {children}
+        {/* AREA KONTEN HALAMAN (SCROLLABLE TANPA SCROLLBAR TERLIHAT) */}
+        <div className="mm-no-scrollbar flex-1 overflow-y-auto flex flex-col relative z-10">
+          <div className="flex-1 flex flex-col">{children}</div>
+          {!isAuthPage && <RetroFooter />}
         </div>
 
         {/* GRADASI HITAM TRANSPARAN BAWAH (mencegah tabrakan visual saat scroll dekat tombol bawah) */}

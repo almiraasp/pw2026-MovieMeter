@@ -27,46 +27,60 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Gradien metalik terakota untuk panel split Login & Register */
-.mm-coral-panel {
-  background: linear-gradient(
-    180deg,
-    #a8422d 0%,
-    #d65a3f 35%,
-    #e06e54 52%,
-    #cb4f36 72%,
-    #963724 100%
-  );
-}
+@layer components {
+  /* Sembunyikan scrollbar di semua browser sambil tetap bisa di-scroll */
+  .mm-no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 
-/* Latar gelap lembut untuk area konten utama */
-.mm-dark-canvas {
-  background: radial-gradient(
-    circle at 50% 40%,
-    #252322 0%,
-    #1b1918 55%,
-    #121110 100%
-  );
-}
+  .mm-no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 
-/* Input pill retro */
-.mm-pill-input {
-  width: 100%;
-  border-radius: 9999px;
-  border: 1px solid rgba(235, 213, 189, 0.45);
-  background-color: rgba(29, 27, 26, 0.75);
-  padding: 0.75rem 1.25rem;
-  font-size: 0.875rem;
-  color: var(--mm-cream);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
+  /* Gradien metalik terakota untuk panel split Login & Register */
+  .mm-coral-panel {
+    background: linear-gradient(
+      180deg,
+      #a8422d 0%,
+      #d65a3f 35%,
+      #e06e54 52%,
+      #cb4f36 72%,
+      #963724 100%
+    );
+  }
 
-.mm-pill-input::placeholder {
-  color: rgba(235, 213, 189, 0.5);
-}
+  /* Latar gelap lembut untuk area konten utama */
+  .mm-dark-canvas {
+    background: radial-gradient(
+      circle at 50% 40%,
+      #252322 0%,
+      #1b1918 55%,
+      #121110 100%
+    );
+  }
 
-.mm-pill-input:focus {
-  border-color: var(--mm-coral);
-  box-shadow: 0 0 0 3px rgba(214, 90, 63, 0.25);
+  /* Input pill retro */
+  .mm-pill-input {
+    width: 100%;
+    border-radius: 9999px;
+    border: 1px solid rgba(235, 213, 189, 0.45);
+    background-color: rgba(29, 27, 26, 0.75);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--mm-cream);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .mm-pill-input::placeholder {
+    color: rgba(235, 213, 189, 0.5);
+  }
+
+  .mm-pill-input:focus {
+    border-color: var(--mm-coral);
+    box-shadow: 0 0 0 3px rgba(214, 90, 63, 0.25);
+  }
 }
