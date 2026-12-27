@@ -7,13 +7,12 @@ import { prisma } from "@/lib/prisma";
 import { validateMovieId, validateReviewInput } from "@/lib/validations/review";
 
 /**
- * Menyimpan review baru atau memperbarui review milik user yang sedang login (upsert).
- *
+
  * @param {{ movieId: number | string, rating: number, comment?: string }} payload
  */
 export async function saveReview(payload) {
   try {
-    // 1. Cek session Better Auth
+    // 1. Cek sesi Auth
     const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -51,7 +50,7 @@ export async function saveReview(payload) {
     const { rating, comment } = parsedReview.data;
     const userId = session.user.id;
 
-    // 4. Upsert berdasarkan composite unique @@unique([userId, movieId])
+    // 4. Upsert berdasarkan composite
     const review = await prisma.review.upsert({
       where: {
         userId_movieId: {
@@ -104,7 +103,7 @@ export async function saveReview(payload) {
  */
 export async function deleteReview(reviewId) {
   try {
-    // 1. Cek session Better Auth
+    // 1. Cek sesi Auth
     const session = await auth.api.getSession({
       headers: await headers(),
     });
