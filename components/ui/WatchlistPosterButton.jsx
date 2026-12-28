@@ -70,9 +70,8 @@ export default function WatchlistPosterButton({
       style={{
         clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)",
       }}
-      className={`z-10 inline-flex cursor-pointer items-center justify-center bg-[#D65A3F] text-[#181615] shadow-md transition-transform hover:scale-105 hover:bg-[#E06B50] ${
-        compact ? "w-6 h-8 pb-1" : "w-8 h-10 pb-1.5"
-      } ${className}`}
+      className={`z-10 inline-flex cursor-pointer items-center justify-center bg-[#D65A3F] text-[#181615] shadow-md transition-transform hover:scale-105 hover:bg-[#E06B50] ${compact ? "w-6 h-8 pb-1" : "w-8 h-10 pb-1.5"
+        } ${className}`}
     >
       {saved ? (
         <Check className={compact ? "h-3.5 w-3.5 stroke-[2.75]" : "h-4.5 w-4.5 stroke-[2.75]"} />
