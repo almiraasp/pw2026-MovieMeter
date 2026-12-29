@@ -4,7 +4,17 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { validateMovieId, validateReviewInput } from "@/lib/validations/review";
+import { validateReviewInput } from "@/lib/validations/review";
+import { resolveLocalMovieId } from "@/lib/movie-resolver";
+
+const DETAIL_PAGE_ROUTE = "/film/[id]";
+
+const INT32_MAX = 2147483647;
+
+function revalidateMovieViews() {
+  revalidatePath(DETAIL_PAGE_ROUTE, "page");
+  revalidatePath("/");
+}
 
 /**
 
@@ -24,50 +34,34 @@ export async function saveReview(payload) {
       };
     }
 
-    // 2. Validasi movieId
-    const parsedMovieId = validateMovieId(payload?.movieId);
-    if (!parsedMovieId.success) {
-      return {
-        success: false,
-        error: parsedMovieId.error || "ID film tidak valid.",
-      };
-    }
-
-    // 3. Validasi input rating & komentar
+    // 2. Validasi rating & komentar
     const parsedReview = validateReviewInput({
       rating: payload?.rating,
       comment: payload?.comment,
     });
 
     if (!parsedReview.success) {
-      return {
-        success: false,
-        error: parsedReview.error || "Input rating atau ulasan tidak valid.",
-      };
+      // UBAH: kirim `errors` (per kolom) agar form bisa menampilkannya
+      return { success: false, errors: parsedReview.errors };
     }
 
-    const movieId = parsedMovieId.data;
+    // 3. UBAH: terjemahkan movieRef -> id tabel Movie (membuatnya jika belum ada)
+    const movieId = await resolveLocalMovieId(payload?.movieRef, {
+      createIfMissing: true,
+    });
+
+    if (!movieId) {
+      return { success: false, error: "Film tidak ditemukan." };
+    }
+
     const { rating, comment } = parsedReview.data;
     const userId = session.user.id;
 
     // 4. Upsert berdasarkan composite
     const review = await prisma.review.upsert({
-      where: {
-        userId_movieId: {
-          userId,
-          movieId,
-        },
-      },
-      update: {
-        rating,
-        comment,
-      },
-      create: {
-        userId,
-        movieId,
-        rating,
-        comment,
-      },
+      where: { userId_movieId: { userId, movieId } },
+      update: { rating, comment },
+      create: { userId, movieId, rating, comment },
       select: {
         id: true,
         rating: true,
@@ -79,14 +73,10 @@ export async function saveReview(payload) {
       },
     });
 
-    // 5. Revalidasi cache halaman detail film & beranda
-    revalidatePath(`/movies/${movieId}`);
-    revalidatePath("/");
+    // 5. UBAH: revalidasi memakai pola rute
+    revalidateMovieViews();
 
-    return {
-      success: true,
-      data: review,
-    };
+    return { success: true, data: review };
   } catch (error) {
     console.error("[saveReview] Gagal menyimpan review:", error);
     return {
@@ -115,29 +105,20 @@ export async function deleteReview(reviewId) {
       };
     }
 
-    // 2. Validasi ID review
-    if (!reviewId) {
-      return {
-        success: false,
-        error: "ID ulasan tidak valid.",
-      };
+    // 2. UBAH: Review.id bertipe Int, jadi ubah ke angka dan validasi
+    const id = Number(reviewId);
+    if (!Number.isInteger(id) || id <= 0 || id > INT32_MAX) {
+      return { success: false, error: "ID ulasan tidak valid." };
     }
 
     // 3. Cek apakah review ada & milik user yang sedang login
     const existing = await prisma.review.findUnique({
-      where: { id: reviewId },
-      select: {
-        id: true,
-        userId: true,
-        movieId: true,
-      },
+      where: { id },
+      select: { id: true, userId: true },
     });
 
     if (!existing) {
-      return {
-        success: false,
-        error: "Ulasan tidak ditemukan.",
-      };
+      return { success: false, error: "Ulasan tidak ditemukan." };
     }
 
     if (existing.userId !== session.user.id) {
@@ -148,17 +129,12 @@ export async function deleteReview(reviewId) {
     }
 
     // 4. Hapus review dari database
-    await prisma.review.delete({
-      where: { id: existing.id },
-    });
+    await prisma.review.delete({ where: { id: existing.id } });
 
-    // 5. Revalidasi cache halaman detail film & beranda
-    revalidatePath(`/movies/${existing.movieId}`);
-    revalidatePath("/");
+    // 5. UBAH: revalidasi memakai pola rute
+    revalidateMovieViews();
 
-    return {
-      success: true,
-    };
+    return { success: true };
   } catch (error) {
     console.error("[deleteReview] Gagal menghapus review:", error);
     return {
