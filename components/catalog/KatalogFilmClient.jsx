@@ -72,7 +72,6 @@ export default function KatalogFilmClient({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Live Search, Filter Genre, Urutkan & Paginasi
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -124,7 +123,6 @@ export default function KatalogFilmClient({
   return (
     <main className="flex-1 px-4 pt-16 pb-20 sm:px-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
-        {/* Header Katalog Film */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-1 items-center gap-4 min-w-[240px]">
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#EBD5BD]">
@@ -138,7 +136,6 @@ export default function KatalogFilmClient({
           </span>
         </div>
 
-        {/* Panel Live Search + Filter Sumber + Filter Genre */}
         <div className="rounded-2xl border border-[#EBD5BD]/15 bg-[#23201F]/85 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
@@ -163,18 +160,16 @@ export default function KatalogFilmClient({
               )}
             </div>
 
-            {/* Pemilih Sumber Data */}
             <div className="flex items-center gap-1.5 rounded-full border border-[#EBD5BD]/15 bg-[#181615] p-1">
               {SOURCE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => handleSourceChange(opt.id)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors ${
-                    source === opt.id
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors ${source === opt.id
                       ? "bg-[#D65A3F] text-[#181615]"
                       : "text-[#EBD5BD]/70 hover:text-[#EBD5BD]"
-                  }`}
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -182,7 +177,6 @@ export default function KatalogFilmClient({
             </div>
           </div>
 
-          {/* Filter Genre & Urutkan (Sort By) */}
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#EBD5BD]/55 mr-1">
@@ -193,18 +187,16 @@ export default function KatalogFilmClient({
                   key={g}
                   type="button"
                   onClick={() => handleGenreChange(g)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition-all ${
-                    selectedGenre === g
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition-all ${selectedGenre === g
                       ? "bg-[#D65A3F] text-[#181615] shadow"
                       : "border border-[#EBD5BD]/20 bg-[#181615] text-[#EBD5BD]/75 hover:border-[#D65A3F] hover:text-[#EBD5BD]"
-                  }`}
+                    }`}
                 >
                   {g}
                 </button>
               ))}
             </div>
 
-            {/* Kontrol Sort By */}
             <div className="flex shrink-0 items-center gap-2 self-start rounded-full border border-[#EBD5BD]/20 bg-[#181615] px-3 py-1.5">
               <ArrowUpDown className="h-3.5 w-3.5 text-[#D65A3F]" />
               <label
@@ -228,7 +220,6 @@ export default function KatalogFilmClient({
             </div>
           </div>
 
-          {/* Status Live Search */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EBD5BD]/10 pt-3 text-xs text-[#EBD5BD]/65">
             <span>
               Menampilkan <strong className="text-[#D65A3F]">{movies.length}</strong> film
@@ -246,14 +237,12 @@ export default function KatalogFilmClient({
           </div>
         </div>
 
-        {/* Pesan Error */}
         {error && (
           <div className="rounded-xl border border-[#D65A3F]/50 bg-[#D65A3F]/15 px-4 py-3 text-sm text-[#FFD2C7]">
             {error}
           </div>
         )}
 
-        {/* Daftar Grid Film */}
         {movies.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#EBD5BD]/25 bg-[#23201F]/60 p-12 text-center">
             <p className="text-base font-bold text-[#EBD5BD]">
@@ -304,7 +293,6 @@ export default function KatalogFilmClient({
           </div>
         )}
 
-        {/* Kontrol Paginasi (Next Page / Previous Page) */}
         {totalPages > 1 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBD5BD]/15 bg-[#23201F]/85 px-4 py-3">
             <button
