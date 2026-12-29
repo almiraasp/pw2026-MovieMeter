@@ -146,7 +146,7 @@ export default function HomepageDiscovery({ data }) {
                       className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#D65A3F] hover:underline"
                     >
                       <Play className="h-3 w-3 fill-current" />
-                      <span>Tonton Cuplikan</span>
+                      <span>Tonton Trailer</span>
                     </button>
                     <div className="mt-1 flex items-center gap-2.5 text-[11px] text-[#EBD5BD]/70">
                       <span className="inline-flex items-center gap-1">
