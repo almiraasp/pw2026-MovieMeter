@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth-helper";
 import { getMovieFullDetail } from "@/lib/tmdb";
 import { resolveLocalMovieId } from "@/lib/movie-resolver";
-import { getMovieReviewData } from "@/lib/review";
+import { getMovieRatingStats, getMovieReviews, getUserReviewForMovie } from "@/lib/review";
 import { saveReview, deleteReview } from "@/app/actions/review";
 import RatingSummary from "@/components/rating/RatingSummary";
 import ReviewForm from "@/components/rating/ReviewForm";
@@ -17,10 +17,17 @@ export default async function ReviewSection({ movieRef }) {
 
   // Film TMDB yang belum pernah di-review belum punya baris di tabel Movie
   const localMovieId = await resolveLocalMovieId(movieRef);
-  const { summary, reviews, userReview } = localMovieId ? await getMovieReviewData(localMovieId, user?.id ?? null) : { summary: { average: 0, count: 0 }, reviews: [], userReview: null };
+
+  let stats = { average: 0, count: 0 };
+  let reviews = [];
+  let userReview = null;
+
+  if (localMovieId) {
+    [stats, reviews, userReview] = await Promise.all([getMovieRatingStats(localMovieId), getMovieReviews(localMovieId), getUserReviewForMovie(user?.id ?? null, localMovieId)]);
+  }
 
   // Review milik user ditaruh paling atas agar mudah diedit
-  const orderedReviews = userReview ? [userReview, ...reviews.filter((r) => r.id !== userReview.id)] : reviews;
+  const orderedReviews = userReview ? [...reviews.filter((r) => r.id === userReview.id), ...reviews.filter((r) => r.id !== userReview.id)] : reviews;
 
   return (
     <section id="ulasan" aria-labelledby="ulasan-heading" className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-16 sm:px-8">
@@ -31,7 +38,7 @@ export default async function ReviewSection({ movieRef }) {
         </h2>
       </div>
 
-      <RatingSummary average={summary.average} count={summary.count} />
+      <RatingSummary average={stats.average} count={stats.count} />
 
       {!userReview && (
         <div className="rounded-xl border border-[#EBD5BD]/15 bg-[#23201F]/80 p-5">
@@ -51,7 +58,7 @@ export default async function ReviewSection({ movieRef }) {
         </div>
       )}
 
-      <ReviewList reviews={orderedReviews} movieRef={movieRef} currentUserId={user?.id ?? null} onSave={saveReview} onDelete={deleteReview} />
+      <ReviewList reviews={orderedReviews} currentUserId={user?.id ?? null} movieRef={movieRef} onSave={saveReview} onDelete={deleteReview} />
     </section>
   );
 }
