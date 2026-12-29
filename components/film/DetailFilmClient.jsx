@@ -47,7 +47,6 @@ export default function DetailFilmClient({ movie }) {
           setUserRating(ratings[String(movie.id)]);
         }
       } catch {
-        // Abaikan jika localStorage tidak tersedia
       }
     }
 
@@ -137,7 +136,6 @@ export default function DetailFilmClient({ movie }) {
       ratings[String(movie.id)] = score;
       localStorage.setItem(USER_RATING_KEY, JSON.stringify(ratings));
     } catch {
-      // Abaikan
     }
   }
 
@@ -147,7 +145,6 @@ export default function DetailFilmClient({ movie }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Abaikan jika clipboard ditolak
     }
   }
 
@@ -158,7 +155,6 @@ export default function DetailFilmClient({ movie }) {
   return (
     <main className="flex-1 px-4 pt-16 pb-16 sm:px-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
-        {/* HEADER JUDUL & RATING */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-stretch gap-3.5">
             <span className="w-2 rounded-sm bg-[#D65A3F] shrink-0" />
@@ -205,11 +201,10 @@ export default function DetailFilmClient({ movie }) {
                       key={num}
                       type="button"
                       onClick={() => handleSelectRating(num)}
-                      className={`h-8 w-8 cursor-pointer rounded-lg text-xs font-black transition-colors ${
-                        userRating === num
-                          ? "bg-[#D65A3F] text-[#181615]"
-                          : "bg-[#181615] text-[#EBD5BD] hover:bg-[#D65A3F]/30"
-                      }`}
+                      className={`h-8 w-8 cursor-pointer rounded-lg text-xs font-black transition-colors ${userRating === num
+                        ? "bg-[#D65A3F] text-[#181615]"
+                        : "bg-[#181615] text-[#EBD5BD] hover:bg-[#D65A3F]/30"
+                        }`}
                     >
                       {num}★
                     </button>
@@ -220,9 +215,7 @@ export default function DetailFilmClient({ movie }) {
           </div>
         </div>
 
-        {/* MEDIA UTAMA: POSTER PENUH (2:3) KIRI + TRAILER PLAYER KANAN DENGAN TINGGI SEBANDING */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,5.33fr)] lg:items-stretch">
-          {/* Poster Vertikal Penuh Tanpa Terpotong */}
           <div className="flex justify-center lg:block">
             <div className="relative aspect-[2/3] w-full max-w-[260px] lg:max-w-none overflow-hidden rounded-2xl border-2 border-[#D65A3F]/60 bg-[#181615] shadow-xl">
               <PosterImage
@@ -237,13 +230,12 @@ export default function DetailFilmClient({ movie }) {
             </div>
           </div>
 
-          {/* Pemutar Trailer / Cuplikan 16:9 */}
           <div>
             <div className="relative aspect-video lg:aspect-auto lg:h-full w-full overflow-hidden rounded-2xl border border-[#EBD5BD]/15 bg-[#141211] shadow-xl">
               {isPlayingTrailer && trailerKey ? (
                 <iframe
                   src={`https://www.youtube.com/embed/${trailerKey}?autoplay=1`}
-                  title={`Cuplikan ${movie.title}`}
+                  title={`Trailer ${movie.title}`}
                   className="h-full w-full"
                   allow="autoplay; encrypted-media"
                   allowFullScreen
@@ -272,11 +264,11 @@ export default function DetailFilmClient({ movie }) {
                             <Play className="h-4 w-4 fill-current" />
                           )}
                         </span>
-                        <span>{loadingTrailer ? "Memuat Cuplikan..." : "Putar Cuplikan"}</span>
+                        <span>{loadingTrailer ? "Memuat Trailer..." : "Putar Trailer"}</span>
                       </button>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#D65A3F]/50 bg-black/75 px-4 py-2 text-xs text-[#EBD5BD]">
-                        <span>Cuplikan resmi belum tersedia di TMDB.</span>
+                        <span>Trailer resmi belum tersedia di TMDB.</span>
                         <a
                           href={youtubeSearchUrl}
                           target="_blank"
@@ -294,11 +286,8 @@ export default function DetailFilmClient({ movie }) {
           </div>
         </section>
 
-        {/* GENRE, SINOPSIS, KREDIT & PANEL AKSI */}
         <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Kiri: Genre, Sinopsis, Sutradara, Studio, Pemeran */}
           <div className="lg:col-span-8 space-y-5">
-            {/* Genre Pills */}
             <div className="flex flex-wrap gap-2">
               {(movie.genres || []).map((g) => (
                 <Link
@@ -311,12 +300,10 @@ export default function DetailFilmClient({ movie }) {
               ))}
             </div>
 
-            {/* Sinopsis */}
             <p className="text-sm leading-relaxed text-[#EBD5BD]/85">
               {movie.synopsis}
             </p>
 
-            {/* Daftar Kredit dengan Garis Pemisah Terakota */}
             <div className="divide-y divide-[#D65A3F]/80 border-b border-[#D65A3F]/80">
               <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-extrabold text-[#EBD5BD]">Sutradara</span>
@@ -341,7 +328,6 @@ export default function DetailFilmClient({ movie }) {
             </div>
           </div>
 
-          {/* Kanan: Tanggal Rilis, Bagikan & Tombol Watchlist / Sudah Ditonton */}
           <div className="lg:col-span-4 space-y-3.5">
             <div className="flex items-center justify-between rounded-xl border border-[#EBD5BD]/15 bg-[#23201F]/80 px-4 py-3">
               <div className="flex items-center gap-3">
@@ -366,11 +352,10 @@ export default function DetailFilmClient({ movie }) {
             <button
               type="button"
               onClick={toggleWatchlist}
-              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black transition-all ${
-                inWatchlist
-                  ? "border-2 border-[#D65A3F] bg-[#252221] text-[#D65A3F]"
-                  : "bg-[#D65A3F] text-[#181615] hover:bg-[#E06B50]"
-              }`}
+              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black transition-all ${inWatchlist
+                ? "border-2 border-[#D65A3F] bg-[#252221] text-[#D65A3F]"
+                : "bg-[#D65A3F] text-[#181615] hover:bg-[#E06B50]"
+                }`}
             >
               {inWatchlist ? (
                 <>
@@ -388,11 +373,10 @@ export default function DetailFilmClient({ movie }) {
             <button
               type="button"
               onClick={toggleWatched}
-              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all ${
-                isWatched
-                  ? "border-[#B8F227] bg-[#B8F227]/15 text-[#B8F227]"
-                  : "border-[#D65A3F]/60 bg-transparent text-[#D65A3F] hover:bg-[#D65A3F]/10"
-              }`}
+              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all ${isWatched
+                ? "border-[#B8F227] bg-[#B8F227]/15 text-[#B8F227]"
+                : "border-[#D65A3F]/60 bg-transparent text-[#D65A3F] hover:bg-[#D65A3F]/10"
+                }`}
             >
               <Eye className="h-4 w-4" />
               <span>{isWatched ? "Sudah Ditonton ✓" : "Tandai Sudah Ditonton"}</span>
