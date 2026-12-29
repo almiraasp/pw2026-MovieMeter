@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchAndFilterCatalog } from "@/lib/tmdb";
 
-// GET /api/movies/discover?q=...&genre=...&source=all|tmdb|lokal&sort=populer|rating_desc|rating_asc|tahun_desc|tahun_asc|judul_asc&page=1
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Bookmark,
-  Check,
   Eye,
   ExternalLink,
   Loader2,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import PosterImage from "@/components/ui/PosterImage";
 import WatchlistPosterButton from "@/components/ui/WatchlistPosterButton";
+import MovieReviewSectionClient from "@/components/film/MovieReviewSectionClient";
 
 const WATCHLIST_KEY = "mm-watchlist";
 const WATCHLIST_EVENT = "mm-watchlist-updated";
@@ -222,7 +222,6 @@ export default function DetailFilmClient({ movie }) {
 
         {/* MEDIA UTAMA: POSTER PENUH (2:3) KIRI + TRAILER PLAYER KANAN DENGAN TINGGI SEBANDING */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,5.33fr)] lg:items-stretch">
-          {/* Poster Vertikal Penuh Tanpa Terpotong */}
           <div className="flex justify-center lg:block">
             <div className="relative aspect-[2/3] w-full max-w-[260px] lg:max-w-none overflow-hidden rounded-2xl border-2 border-[#D65A3F]/60 bg-[#181615] shadow-xl">
               <PosterImage
@@ -237,7 +236,6 @@ export default function DetailFilmClient({ movie }) {
             </div>
           </div>
 
-          {/* Pemutar Trailer / Cuplikan 16:9 */}
           <div>
             <div className="relative aspect-video lg:aspect-auto lg:h-full w-full overflow-hidden rounded-2xl border border-[#EBD5BD]/15 bg-[#141211] shadow-xl">
               {isPlayingTrailer && trailerKey ? (
@@ -296,9 +294,7 @@ export default function DetailFilmClient({ movie }) {
 
         {/* GENRE, SINOPSIS, KREDIT & PANEL AKSI */}
         <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Kiri: Genre, Sinopsis, Sutradara, Studio, Pemeran */}
           <div className="lg:col-span-8 space-y-5">
-            {/* Genre Pills */}
             <div className="flex flex-wrap gap-2">
               {(movie.genres || []).map((g) => (
                 <Link
@@ -311,12 +307,10 @@ export default function DetailFilmClient({ movie }) {
               ))}
             </div>
 
-            {/* Sinopsis */}
             <p className="text-sm leading-relaxed text-[#EBD5BD]/85">
               {movie.synopsis}
             </p>
 
-            {/* Daftar Kredit dengan Garis Pemisah Terakota */}
             <div className="divide-y divide-[#D65A3F]/80 border-b border-[#D65A3F]/80">
               <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-extrabold text-[#EBD5BD]">Sutradara</span>
@@ -341,7 +335,6 @@ export default function DetailFilmClient({ movie }) {
             </div>
           </div>
 
-          {/* Kanan: Tanggal Rilis, Bagikan & Tombol Watchlist / Sudah Ditonton */}
           <div className="lg:col-span-4 space-y-3.5">
             <div className="flex items-center justify-between rounded-xl border border-[#EBD5BD]/15 bg-[#23201F]/80 px-4 py-3">
               <div className="flex items-center gap-3">
@@ -403,11 +396,16 @@ export default function DetailFilmClient({ movie }) {
                 href="/cari-film"
                 className="text-xs font-bold text-[#EBD5BD]/65 hover:text-[#D65A3F] hover:underline"
               >
-                &larr; Kembali ke Katalog Film
+                ← Kembali ke Katalog Film
               </Link>
             </div>
           </div>
         </section>
+
+        <MovieReviewSectionClient
+          movieId={movie.id}
+          initialReviews={movie.reviews || []}
+        />
       </div>
     </main>
   );
