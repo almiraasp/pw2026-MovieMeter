@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import DetailFilmClient from "@/components/film/DetailFilmClient";
 import { getMovieFullDetail } from "@/lib/tmdb";
+import ReviewSection from "@/components/rating/ReviewSection";
 
 export const dynamic = "force-dynamic";
 
@@ -24,5 +25,10 @@ export default async function DetailFilmPage({ params }) {
     notFound();
   }
 
-  return <DetailFilmClient movie={movie} />;
+  return (
+    <>
+      <DetailFilmClient movie={movie} />
+      <ReviewSection movieRef={id} />
+    </>
+  );
 }

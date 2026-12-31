@@ -18,11 +18,11 @@ export default function StarDisplay({ value, size = 18, className = "" }) {
   return (
     <div role="img" aria-label={`Rating ${safe.toFixed(1)} dari 5`} className={`relative inline-flex ${className}`}>
       {/* Lapisan dasar: bintang kosong */}
-      <div className="flex text-zinc-300">
+      <div className="flex text-[#EBD5BD]/25">
         <StarRow size={size} filled={false} />
       </div>
-      {/* Lapisan atas: bintang kuning, dipotong sesuai persentase */}
-      <div className="absolute inset-y-0 left-0 flex overflow-hidden text-yellow-400" style={{ width: `${percent}%` }}>
+      {/* Lapisan atas: bintang terisi, dipotong sesuai persentase */}
+      <div className="absolute inset-y-0 left-0 flex overflow-hidden text-[#D65A3F]" style={{ width: `${percent}%` }}>
         <StarRow size={size} filled />
       </div>
     </div>
