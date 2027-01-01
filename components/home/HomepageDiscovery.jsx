@@ -373,13 +373,14 @@ export default function HomepageDiscovery({ data }) {
                       className="absolute top-0 right-1.5"
                     />
                   </div>
-                  <div className="p-2">
-                    <p className="truncate text-[11px] font-extrabold text-[#EBD5BD]">
+                  <div className="p-2.5">
+                    <p className="truncate text-xs font-extrabold text-[#EBD5BD]">
                       {movie.title}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-bold text-[#D65A3F]">
-                      ★ {movie.rating} &bull; {movie.releaseYear}
-                    </p>
+                    <div className="mt-1 flex items-center justify-between text-[10px]">
+                      <span className="text-[#EBD5BD]/60">{movie.releaseYear}</span>
+                      <span className="font-bold text-[#D65A3F]">★ {movie.rating}</span>
+                    </div>
                   </div>
                 </Link>
               ))}
