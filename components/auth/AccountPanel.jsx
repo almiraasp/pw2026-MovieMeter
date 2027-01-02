@@ -63,12 +63,6 @@ export default function AccountPanel({ user }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/watchlist"
-          className="rounded-full border border-[#EBD5BD]/35 px-5 py-2 text-xs sm:text-sm font-bold text-[#EBD5BD] hover:border-[#D65A3F]"
-        >
-          Lihat Daftar Tonton
-        </Link>
 
         <button
           type="button"

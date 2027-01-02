@@ -10,7 +10,6 @@ import RetroFooter from "@/components/layout/RetroFooter";
 const MENU_ITEMS = [
   { href: "/", label: "Dasbor" },
   { href: "/cari-film", label: "Cari Film" },
-  { href: "/watchlist", label: "Daftar Tonton" },
   { href: "/tentang", label: "Tentang" },
   { href: "/akun", label: "Akun" },
 ];
@@ -20,7 +19,6 @@ export default function RetroFrameShell({ children }) {
   const { data: session, isPending } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Tutup menu otomatis saat berpindah halaman atau menekan Escape
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
@@ -44,9 +42,7 @@ export default function RetroFrameShell({ children }) {
 
   return (
     <div className="h-screen w-full overflow-hidden bg-[#EBD5BD] p-1.5 sm:p-2 flex flex-col">
-      {/* Kanvas Gelap Utama di Dalam Bingkai Krem Tipis */}
       <div className="relative flex-1 flex flex-col rounded-[20px] sm:rounded-[26px] mm-dark-canvas overflow-hidden">
-        {/* GRADASI HITAM TRANSPARAN ATAS (mencegah tabrakan visual saat scroll di bawah navbar) */}
         {!isAuthPage && (
           <div
             aria-hidden="true"
@@ -54,10 +50,8 @@ export default function RetroFrameShell({ children }) {
           />
         )}
 
-        {/* TOP NAVBAR NOTCH (BORDER LEBIH TIPIS) */}
         <div className="pointer-events-none absolute top-0 left-0 right-0 z-30 flex justify-center">
           <div className="pointer-events-auto relative flex items-center bg-[#EBD5BD] px-2.5 pb-1.5 pt-0.5 rounded-b-[16px]">
-            {/* Kurva sudut luar kiri & kanan */}
             <span
               aria-hidden="true"
               className="hidden sm:block absolute -left-4 top-0 h-4 w-4 bg-transparent rounded-tr-[16px] shadow-[5px_-5px_0_5px_#EBD5BD]"
@@ -91,7 +85,6 @@ export default function RetroFrameShell({ children }) {
           </div>
         </div>
 
-        {/* POPUP DROPDOWN MENU (SAAT TOMBOL MENU DITEKAN) */}
         {menuOpen && (
           <div
             className="absolute inset-0 z-40 flex flex-col items-center bg-black/55 backdrop-blur-sm px-4 pt-2"
@@ -123,11 +116,10 @@ export default function RetroFrameShell({ children }) {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-sm font-bold transition-colors ${
-                        aktif
-                          ? "text-[#EBD5BD]"
-                          : "text-[#EBD5BD]/70 hover:text-[#EBD5BD]"
-                      }`}
+                      className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-sm font-bold transition-colors ${aktif
+                        ? "text-[#EBD5BD]"
+                        : "text-[#EBD5BD]/70 hover:text-[#EBD5BD]"
+                        }`}
                     >
                       <span>{item.label}</span>
                       {aktif && (
@@ -149,13 +141,11 @@ export default function RetroFrameShell({ children }) {
           </div>
         )}
 
-        {/* AREA KONTEN HALAMAN (SCROLLABLE TANPA SCROLLBAR TERLIHAT) */}
         <div className="mm-no-scrollbar flex-1 overflow-y-auto flex flex-col relative z-10">
           <div className="flex-1 flex flex-col">{children}</div>
           {!isAuthPage && <RetroFooter />}
         </div>
 
-        {/* GRADASI HITAM TRANSPARAN BAWAH (mencegah tabrakan visual saat scroll dekat tombol bawah) */}
         {!isAuthPage && (
           <div
             aria-hidden="true"
@@ -163,9 +153,7 @@ export default function RetroFrameShell({ children }) {
           />
         )}
 
-        {/* BOTTOM NOTCH ("Cari Film" LEBAR) + GREETING PILL ("Halo, Nama") */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 flex items-end justify-center">
-          {/* Tombol Cari Film di Tengah Bawah (Lebih Lebar) */}
           <div className="pointer-events-auto relative flex items-center bg-[#EBD5BD] px-2.5 pt-1.5 pb-0.5 rounded-t-[16px]">
             <span
               aria-hidden="true"
@@ -178,15 +166,12 @@ export default function RetroFrameShell({ children }) {
 
             <Link
               href="/cari-film"
-              className={`min-w-[260px] sm:min-w-[440px] text-center rounded-full bg-[#23201F] px-8 py-1.5 text-xs sm:text-sm font-extrabold tracking-wide text-[#EBD5BD] transition-all hover:bg-[#322E2C] hover:text-white ${
-                pathname === "/cari-film" ? "ring-2 ring-[#D65A3F]" : ""
-              }`}
+              className="min-w-[260px] sm:min-w-[440px] text-center rounded-full bg-[#23201F] px-8 py-1.5 text-xs sm:text-sm font-extrabold tracking-wide text-[#EBD5BD] transition-all hover:bg-[#322E2C] hover:text-white"
             >
               Cari Film
             </Link>
           </div>
 
-          {/* Tombol Sapaan / Auth di Kanan Bawah */}
           {!isAuthPage && !isPending && (
             <div className="pointer-events-auto hidden sm:block absolute right-4 bottom-3">
               {firstName ? (

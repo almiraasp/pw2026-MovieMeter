@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import PosterImage from "@/components/ui/PosterImage";
-import WatchlistPosterButton from "@/components/ui/WatchlistPosterButton";
 
 export default function HomepageDiscovery({ data }) {
   const router = useRouter();
@@ -65,9 +64,8 @@ export default function HomepageDiscovery({ data }) {
               : prev
           );
         }
-      } catch {
-        // Biarkan fallback tampil
-      } finally {
+      } catch { }
+      finally {
         setLoadingTrailer(false);
       }
     }
@@ -94,9 +92,7 @@ export default function HomepageDiscovery({ data }) {
           </div>
         )}
 
-        {/* BAGIAN 1: FILM POPULER (HEATED MOVIES) + SEGERA TAYANG (UPCOMING DIPERBESAR & RAPI) */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-          {/* Kiri: Film Populer (Carousel) */}
           <div className="lg:col-span-7 flex flex-col">
             <h2 className="mb-2.5 text-sm sm:text-base font-extrabold tracking-tight text-[#EBD5BD]">
               Film Populer
@@ -121,19 +117,11 @@ export default function HomepageDiscovery({ data }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141211] via-[#141211]/45 to-transparent" />
 
-                {/* Badge Rating Kiri Atas */}
                 <div className="absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-br-xl bg-[#D65A3F] px-3 py-1 text-xs font-black text-[#181615] shadow">
                   <Star className="h-3.5 w-3.5 fill-[#181615]" />
                   <span>{activeHeated.rating}</span>
                 </div>
 
-                {/* Ribbon Watchlist Kanan Atas */}
-                <WatchlistPosterButton
-                  movie={activeHeated}
-                  className="absolute top-0 right-3"
-                />
-
-                {/* Info Bawah Kiri */}
                 <div className="absolute bottom-3 left-3 right-24 flex items-end gap-3.5">
                   <div className="h-24 w-16 sm:h-32 sm:w-22 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/35 bg-[#181615] shadow-lg">
                     <PosterImage
@@ -152,7 +140,7 @@ export default function HomepageDiscovery({ data }) {
                       className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#D65A3F] hover:underline"
                     >
                       <Play className="h-3 w-3 fill-current" />
-                      <span>Tonton Cuplikan</span>
+                      <span>Tonton Trailer</span>
                     </button>
                     <div className="mt-1 flex items-center gap-2.5 text-[11px] text-[#EBD5BD]/70">
                       <span className="inline-flex items-center gap-1">
@@ -167,7 +155,6 @@ export default function HomepageDiscovery({ data }) {
                   </div>
                 </div>
 
-                {/* Navigasi Slide < > Kanan Bawah */}
                 <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
                   <button
                     type="button"
@@ -190,7 +177,6 @@ export default function HomepageDiscovery({ data }) {
             )}
           </div>
 
-          {/* Kanan: Segera Tayang (Diperbesar & Rapi mengisi penuh kontainer) */}
           <div className="lg:col-span-5 flex flex-col">
             <h2 className="mb-2.5 text-sm sm:text-base font-extrabold tracking-tight text-[#EBD5BD]">
               Segera Tayang
@@ -203,16 +189,11 @@ export default function HomepageDiscovery({ data }) {
                   href={`/film/${movie.id}`}
                   className="group flex flex-1 items-center gap-4 rounded-xl border border-[#EBD5BD]/15 bg-[#252221] p-2.5 transition-all hover:border-[#D65A3F] hover:bg-[#2C2826]"
                 >
-                  <div className="relative h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/25 bg-[#181615] shadow">
+                  <div className="h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/25 bg-[#181615] shadow">
                     <PosterImage
                       src={movie.posterUrl}
                       alt={movie.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-1.5"
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1.5">
@@ -237,18 +218,14 @@ export default function HomepageDiscovery({ data }) {
           </div>
         </section>
 
-        {/* Garis Pemisah Terakota */}
         <div className="h-[2px] w-full rounded-full bg-[#D65A3F]" />
 
-        {/* BAGIAN 2: TOP 10 DI MOVIEMETER MINGGU INI */}
         <section>
           <h2 className="mb-3 text-sm sm:text-base font-extrabold tracking-tight text-[#EBD5BD]">
             Top 10 di MovieMeter Minggu Ini
           </h2>
 
-          {/* Baris Atas: #1 (Besar Kiri) + #2 & #3 (Bertumpuk Kanan) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* #1 Featured */}
             {top1 && (
               <div
                 onClick={() => router.push(`/film/${top1.id}`)}
@@ -271,12 +248,6 @@ export default function HomepageDiscovery({ data }) {
                     #1
                   </div>
 
-                  <WatchlistPosterButton
-                    movie={top1}
-                    className="absolute top-0 right-3"
-                  />
-
-                  {/* Mini Poster + Tombol Putar Cuplikan */}
                   <div className="absolute bottom-3 left-3 flex items-end gap-3.5">
                     <div className="h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/35 bg-[#181615] shadow-lg">
                       <PosterImage
@@ -298,7 +269,6 @@ export default function HomepageDiscovery({ data }) {
                   </div>
                 </div>
 
-                {/* Strip Footer Kartu #1 */}
                 <div className="mt-3 flex items-center justify-between gap-3 px-1">
                   <div className="min-w-0">
                     <h3 className="truncate text-sm sm:text-base font-black text-[#EBD5BD]">
@@ -316,7 +286,6 @@ export default function HomepageDiscovery({ data }) {
               </div>
             )}
 
-            {/* #2 dan #3 */}
             <div className="lg:col-span-5 flex flex-col gap-3 justify-between">
               {top2And3.map((movie, idx) => (
                 <Link
@@ -325,16 +294,11 @@ export default function HomepageDiscovery({ data }) {
                   className="flex flex-1 items-stretch gap-3.5 rounded-2xl border border-[#EBD5BD]/15 bg-[#2B2726] p-3 transition-colors hover:border-[#D65A3F]"
                 >
                   <div className="relative w-20 sm:w-24 shrink-0">
-                    <div className="relative h-full min-h-[116px] w-full overflow-hidden rounded-lg border border-[#EBD5BD]/20 bg-[#181615]">
+                    <div className="h-full min-h-[116px] w-full overflow-hidden rounded-lg border border-[#EBD5BD]/20 bg-[#181615]">
                       <PosterImage
                         src={movie.posterUrl}
                         alt={movie.title}
                         className="h-full w-full object-cover"
-                      />
-                      <WatchlistPosterButton
-                        movie={movie}
-                        compact
-                        className="absolute top-0 right-1.5"
                       />
                     </div>
                     <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-[#D65A3F] px-2 py-0.5 text-[11px] font-black text-[#181615] shadow">
@@ -364,7 +328,6 @@ export default function HomepageDiscovery({ data }) {
             </div>
           </div>
 
-          {/* Baris Bawah: #4 sampai #10 (7 Kartu Kompak) */}
           {top4To10.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               {top4To10.map((movie, idx) => (
@@ -382,19 +345,15 @@ export default function HomepageDiscovery({ data }) {
                     <span className="absolute top-0 left-0 rounded-br-lg bg-[#D65A3F] px-2 py-0.5 text-[11px] font-black text-[#181615]">
                       #{idx + 4}
                     </span>
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-1.5"
-                    />
                   </div>
-                  <div className="p-2">
-                    <p className="truncate text-[11px] font-extrabold text-[#EBD5BD]">
+                  <div className="p-2.5">
+                    <p className="truncate text-xs font-extrabold text-[#EBD5BD]">
                       {movie.title}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-bold text-[#D65A3F]">
-                      ★ {movie.rating} &bull; {movie.releaseYear}
-                    </p>
+                    <div className="mt-1 flex items-center justify-between text-[10px]">
+                      <span className="text-[#EBD5BD]/60">{movie.releaseYear}</span>
+                      <span className="font-bold text-[#D65A3F]">★ {movie.rating}</span>
+                    </div>
                   </div>
                 </Link>
               ))}
@@ -402,10 +361,8 @@ export default function HomepageDiscovery({ data }) {
           )}
         </section>
 
-        {/* Garis Pemisah Terakota */}
         <div className="h-[2px] w-full rounded-full bg-[#D65A3F]" />
 
-        {/* BAGIAN 3: SEDANG TAYANG DI BIOSKOP */}
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#EBD5BD]">
@@ -439,16 +396,11 @@ export default function HomepageDiscovery({ data }) {
                   href={`/film/${movie.id}`}
                   className="group w-[138px] sm:w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#EBD5BD]/15 bg-[#2B2726] transition-all hover:border-[#D65A3F]"
                 >
-                  <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#181615]">
+                  <div className="aspect-[2/3] w-full overflow-hidden bg-[#181615]">
                     <PosterImage
                       src={movie.posterUrl}
                       alt={movie.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-2"
                     />
                   </div>
                   <div className="p-2.5">
@@ -476,7 +428,6 @@ export default function HomepageDiscovery({ data }) {
         </section>
       </div>
 
-      {/* MODAL PEMUTAR TRAILER YOUTUBE */}
       {trailerMovie && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
