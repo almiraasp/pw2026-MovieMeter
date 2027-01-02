@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, Search, Star, X } from "lucide-react";
 import PosterImage from "@/components/ui/PosterImage";
-import WatchlistPosterButton from "@/components/ui/WatchlistPosterButton";
 
 const SOURCE_OPTIONS = [
   { id: "all", label: "Semua" },
@@ -270,11 +269,6 @@ export default function KatalogFilmClient({
                     <Star className="h-3 w-3 fill-[#181615]" />
                     {movie.rating}
                   </span>
-                  <WatchlistPosterButton
-                    movie={movie}
-                    compact
-                    className="absolute top-0 right-2"
-                  />
                   <span className="absolute bottom-2 right-2 rounded bg-black/75 px-2 py-0.5 text-[10px] font-bold uppercase text-[#EBD5BD]">
                     {movie.source === "lokal" ? "Lokal" : "TMDB"}
                   </span>

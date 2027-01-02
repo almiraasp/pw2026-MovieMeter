@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import PosterImage from "@/components/ui/PosterImage";
-import WatchlistPosterButton from "@/components/ui/WatchlistPosterButton";
 
 export default function HomepageDiscovery({ data }) {
   const router = useRouter();
@@ -123,11 +122,6 @@ export default function HomepageDiscovery({ data }) {
                   <span>{activeHeated.rating}</span>
                 </div>
 
-                <WatchlistPosterButton
-                  movie={activeHeated}
-                  className="absolute top-0 right-3"
-                />
-
                 <div className="absolute bottom-3 left-3 right-24 flex items-end gap-3.5">
                   <div className="h-24 w-16 sm:h-32 sm:w-22 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/35 bg-[#181615] shadow-lg">
                     <PosterImage
@@ -195,16 +189,11 @@ export default function HomepageDiscovery({ data }) {
                   href={`/film/${movie.id}`}
                   className="group flex flex-1 items-center gap-4 rounded-xl border border-[#EBD5BD]/15 bg-[#252221] p-2.5 transition-all hover:border-[#D65A3F] hover:bg-[#2C2826]"
                 >
-                  <div className="relative h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/25 bg-[#181615] shadow">
+                  <div className="h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/25 bg-[#181615] shadow">
                     <PosterImage
                       src={movie.posterUrl}
                       alt={movie.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-1.5"
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1.5">
@@ -237,7 +226,6 @@ export default function HomepageDiscovery({ data }) {
           </h2>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* #1 Featured */}
             {top1 && (
               <div
                 onClick={() => router.push(`/film/${top1.id}`)}
@@ -259,11 +247,6 @@ export default function HomepageDiscovery({ data }) {
                   <div className="absolute top-3 left-3 rounded-lg bg-[#D65A3F] px-3 py-1 text-base font-black text-[#181615] shadow-md">
                     #1
                   </div>
-
-                  <WatchlistPosterButton
-                    movie={top1}
-                    className="absolute top-0 right-3"
-                  />
 
                   <div className="absolute bottom-3 left-3 flex items-end gap-3.5">
                     <div className="h-24 w-16 sm:h-28 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-[#EBD5BD]/35 bg-[#181615] shadow-lg">
@@ -311,16 +294,11 @@ export default function HomepageDiscovery({ data }) {
                   className="flex flex-1 items-stretch gap-3.5 rounded-2xl border border-[#EBD5BD]/15 bg-[#2B2726] p-3 transition-colors hover:border-[#D65A3F]"
                 >
                   <div className="relative w-20 sm:w-24 shrink-0">
-                    <div className="relative h-full min-h-[116px] w-full overflow-hidden rounded-lg border border-[#EBD5BD]/20 bg-[#181615]">
+                    <div className="h-full min-h-[116px] w-full overflow-hidden rounded-lg border border-[#EBD5BD]/20 bg-[#181615]">
                       <PosterImage
                         src={movie.posterUrl}
                         alt={movie.title}
                         className="h-full w-full object-cover"
-                      />
-                      <WatchlistPosterButton
-                        movie={movie}
-                        compact
-                        className="absolute top-0 right-1.5"
                       />
                     </div>
                     <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-[#D65A3F] px-2 py-0.5 text-[11px] font-black text-[#181615] shadow">
@@ -367,11 +345,6 @@ export default function HomepageDiscovery({ data }) {
                     <span className="absolute top-0 left-0 rounded-br-lg bg-[#D65A3F] px-2 py-0.5 text-[11px] font-black text-[#181615]">
                       #{idx + 4}
                     </span>
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-1.5"
-                    />
                   </div>
                   <div className="p-2.5">
                     <p className="truncate text-xs font-extrabold text-[#EBD5BD]">
@@ -423,16 +396,11 @@ export default function HomepageDiscovery({ data }) {
                   href={`/film/${movie.id}`}
                   className="group w-[138px] sm:w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#EBD5BD]/15 bg-[#2B2726] transition-all hover:border-[#D65A3F]"
                 >
-                  <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#181615]">
+                  <div className="aspect-[2/3] w-full overflow-hidden bg-[#181615]">
                     <PosterImage
                       src={movie.posterUrl}
                       alt={movie.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <WatchlistPosterButton
-                      movie={movie}
-                      compact
-                      className="absolute top-0 right-2"
                     />
                   </div>
                   <div className="p-2.5">

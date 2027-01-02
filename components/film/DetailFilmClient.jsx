@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Eye, ExternalLink, Loader2, Play, Plus, Share2, Star } from "lucide-react";
+import { ExternalLink, Loader2, Play, Share2, Star } from "lucide-react";
 import PosterImage from "@/components/ui/PosterImage";
-import WatchlistPosterButton from "@/components/ui/WatchlistPosterButton";
 
-const WATCHLIST_KEY = "mm-watchlist";
-const WATCHLIST_EVENT = "mm-watchlist-updated";
-const WATCHED_KEY = "mm-watched";
 const USER_RATING_KEY = "mm-user-ratings";
 
 export default function DetailFilmClient({ movie }) {
@@ -17,36 +13,18 @@ export default function DetailFilmClient({ movie }) {
   const [isPlayingTrailer, setIsPlayingTrailer] = useState(false);
   const [trailerUnavailable, setTrailerUnavailable] = useState(false);
 
-  const [inWatchlist, setInWatchlist] = useState(false);
-  const [isWatched, setIsWatched] = useState(false);
   const [userRating, setUserRating] = useState(null);
   const [ratingPickerOpen, setRatingPickerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    function syncState() {
-      try {
-        const wl = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
-        setInWatchlist(wl.some((item) => String(item.id) === String(movie.id)));
-
-        const wd = JSON.parse(localStorage.getItem(WATCHED_KEY) || "[]");
-        setIsWatched(wd.includes(String(movie.id)));
-
-        const ratings = JSON.parse(localStorage.getItem(USER_RATING_KEY) || "{}");
-        if (ratings[String(movie.id)]) {
-          setUserRating(ratings[String(movie.id)]);
-        }
-      } catch {
+    try {
+      const ratings = JSON.parse(localStorage.getItem(USER_RATING_KEY) || "{}");
+      if (ratings[String(movie.id)]) {
+        setUserRating(ratings[String(movie.id)]);
       }
+    } catch {
     }
-
-    syncState();
-    window.addEventListener(WATCHLIST_EVENT, syncState);
-    window.addEventListener("storage", syncState);
-    return () => {
-      window.removeEventListener(WATCHLIST_EVENT, syncState);
-      window.removeEventListener("storage", syncState);
-    };
   }, [movie.id]);
 
   async function handlePlayTrailer() {
@@ -74,47 +52,6 @@ export default function DetailFilmClient({ movie }) {
       setTrailerUnavailable(true);
     } finally {
       setLoadingTrailer(false);
-    }
-  }
-
-  function toggleWatchlist() {
-    try {
-      const wl = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
-      if (inWatchlist) {
-        const next = wl.filter((item) => String(item.id) !== String(movie.id));
-        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
-        setInWatchlist(false);
-      } else {
-        const entry = {
-          id: movie.id,
-          title: movie.title,
-          posterUrl: movie.posterUrl,
-          releaseYear: movie.releaseYear,
-          rating: movie.rating,
-          genres: movie.genres,
-        };
-        localStorage.setItem(WATCHLIST_KEY, JSON.stringify([entry, ...wl]));
-        setInWatchlist(true);
-      }
-      window.dispatchEvent(new Event(WATCHLIST_EVENT));
-    } catch {
-      setInWatchlist((prev) => !prev);
-    }
-  }
-
-  function toggleWatched() {
-    try {
-      const wd = JSON.parse(localStorage.getItem(WATCHED_KEY) || "[]");
-      if (isWatched) {
-        const next = wd.filter((id) => id !== String(movie.id));
-        localStorage.setItem(WATCHED_KEY, JSON.stringify(next));
-        setIsWatched(false);
-      } else {
-        localStorage.setItem(WATCHED_KEY, JSON.stringify([...wd, String(movie.id)]));
-        setIsWatched(true);
-      }
-    } catch {
-      setIsWatched((prev) => !prev);
     }
   }
 
@@ -202,7 +139,6 @@ export default function DetailFilmClient({ movie }) {
           <div className="flex justify-center lg:block">
             <div className="relative aspect-[2/3] w-full max-w-[260px] lg:max-w-none overflow-hidden rounded-2xl border-2 border-[#D65A3F]/60 bg-[#181615] shadow-xl">
               <PosterImage src={movie.posterUrl} alt={movie.title} className="h-full w-full object-contain bg-[#141211]" />
-              <WatchlistPosterButton movie={movie} className="absolute top-0 right-3" />
             </div>
           </div>
 
@@ -306,39 +242,6 @@ export default function DetailFilmClient({ movie }) {
                 {copied && <span className="text-[11px] font-bold text-[#D65A3F]">Tersalin!</span>}
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={toggleWatchlist}
-              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black transition-all ${inWatchlist
-                  ? "border-2 border-[#D65A3F] bg-[#252221] text-[#D65A3F]"
-                  : "bg-[#D65A3F] text-[#181615] hover:bg-[#E06B50]"
-                }`}
-            >
-              {inWatchlist ? (
-                <>
-                  <Bookmark className="h-4 w-4 fill-current" />
-                  <span>Tersimpan di Daftar Tonton</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4 stroke-[3]" />
-                  <span>Tambah ke Daftar Tonton</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleWatched}
-              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all ${isWatched
-                  ? "border-[#B8F227] bg-[#B8F227]/15 text-[#B8F227]"
-                  : "border-[#D65A3F]/60 bg-transparent text-[#D65A3F] hover:bg-[#D65A3F]/10"
-                }`}
-            >
-              <Eye className="h-4 w-4" />
-              <span>{isWatched ? "Sudah Ditonton ✓" : "Tandai Sudah Ditonton"}</span>
-            </button>
           </div>
         </section>
       </div>
