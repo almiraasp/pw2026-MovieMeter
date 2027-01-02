@@ -10,7 +10,6 @@ import RetroFooter from "@/components/layout/RetroFooter";
 const MENU_ITEMS = [
   { href: "/", label: "Dasbor" },
   { href: "/cari-film", label: "Cari Film" },
-  { href: "/watchlist", label: "Daftar Tonton" },
   { href: "/tentang", label: "Tentang" },
   { href: "/akun", label: "Akun" },
 ];

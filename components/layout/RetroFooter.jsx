@@ -27,9 +27,6 @@ export default function RetroFooter() {
           <Link href="/cari-film" className="hover:text-[#D65A3F] transition-colors">
             Cari Film
           </Link>
-          <Link href="/watchlist" className="hover:text-[#D65A3F] transition-colors">
-            Daftar Tonton
-          </Link>
           <Link href="/tentang" className="hover:text-[#D65A3F] transition-colors">
             Tentang
           </Link>
